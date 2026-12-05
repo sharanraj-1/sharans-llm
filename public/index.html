@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharan's LLM</title>
+<meta name="description" content="Sharan's LLM: a personal AI workspace with web search, image generation, Python data analysis, file creation, memory and multi-chat, running on free frontier models.">
+<meta property="og:title" content="Sharan's LLM">
+<meta property="og:description" content="A personal AI workspace: search, images, Python, files and memory on free frontier models. 1.5 billion tokens.">
+<meta name="theme-color" content="#065f46">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+</head>
+<body>
+<header class="brandbar">
+  <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Show chats"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="./" aria-label="Sharan's LLM home">
+    <img src="logo.svg" alt="" width="36" height="36">
+    <span class="brand-text">
+      <span class="brand-name">Sharan's <b>LLM</b></span>
+      <span class="brand-tag">Personal AI workspace</span>
+    </span>
+  </a>
+  <span class="spacer"></span>
+  <span class="mode-pill" id="modePill" title=""><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></span>
+  <button class="ghost-btn" id="openAbout" type="button">About</button>
+  <div class="model-box">
+    <select id="model" aria-label="Model"></select>
+    <div class="token-badge" aria-label="1.5 billion tokens">
+      <svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+      <span><b>1.5B</b> tokens</span>
+    </div>
+  </div>
+</header>
+
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-top">
+      <button class="new-chat" id="newChat" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> New chat <kbd>Ctrl Shift O</kbd>
+      </button>
+      <input class="search" id="chatSearch" type="search" placeholder="Search chats" aria-label="Search chats">
+    </div>
+    <nav class="chat-list" id="chatList" aria-label="Chats"></nav>
+    <div class="side-bottom">
+      <button type="button" id="openMemory"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3zM9 22h6"/></svg> Memory <span class="count" id="memCount"></span></button>
+      <button type="button" id="openSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg> Settings</button>
+      <div class="side-credit">Built by Sharan Raj</div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <section class="main">
+    <div class="chatbar"><h1 id="chatTitle">New chat</h1></div>
+    <main class="scroller" id="scroller"><div class="thread" id="thread"></div></main>
+    <button class="to-bottom" id="toBottom" type="button" aria-label="Scroll to latest" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+
+    <footer class="footer">
+      <div class="chips" id="chips"></div>
+      <form class="composer" id="form">
+        <button class="icon-btn" id="attach" type="button" title="Attach files" aria-label="Attach files">
+          <svg viewBox="0 0 24 24"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+        </button>
+        <input type="file" id="fileInput" multiple hidden>
+        <textarea id="input" rows="1" placeholder="Ask Sharan's LLM anything…" autocomplete="off"></textarea>
+        <button class="icon-btn" id="mic" type="button" title="Voice input" aria-label="Voice input" hidden>
+          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <button class="send" id="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </form>
+      <div class="hint" id="hint">Enter to send · Shift+Enter for a new line · Drop or paste files · Esc stops</div>
+    </footer>
+  </section>
+</div>
+
+<dialog id="aboutDialog" class="dialog about">
+  <form method="dialog" class="dialog-head"><h2>About Sharan's LLM</h2><button class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <div class="about-hero">
+    <img src="logo.svg" alt="" width="56" height="56">
+    <div>
+      <p class="lead">A personal AI workspace I designed and built: a full chat assistant that thinks, searches, creates and remembers, running on free frontier models.</p>
+      <div class="about-stats">
+        <span><b>1.5B</b> tokens</span><span><b>25+</b> models</span><span><b>9</b> tools</span>
+      </div>
+    </div>
+  </div>
+  <h3>What it can do</h3>
+  <ul class="cap-list">
+    <li><b>Research the web</b>: searches and reads pages, then answers with sources.</li>
+    <li><b>Create images</b>: turns a description into artwork.</li>
+    <li><b>Analyse data</b>: runs real Python (pandas, matplotlib, scikit-learn) on your files and draws charts.</li>
+    <li><b>Make files</b>: Excel sheets, Word documents, PDFs and CSVs to download.</li>
+    <li><b>Read your files</b>: PDFs, spreadsheets, code and images.</li>
+    <li><b>Remember you</b>: keeps lasting facts across conversations, which you can edit any time.</li>
+    <li><b>Many chats</b>: a searchable history, auto-titled and saved.</li>
+  </ul>
+  <h3>How it's built</h3>
+  <p class="muted">Plain HTML, CSS and JavaScript with no framework. An agent loop lets the model call tools step by step. Python runs safely in the browser through WebAssembly (Pyodide). On my PC it runs on a local gateway to 25+ free models; this hosted version runs on a free cloud model and keeps your chats in your own browser.</p>
+  <p class="muted" id="aboutMode"></p>
+</dialog>
+
+<dialog id="memoryDialog" class="dialog">
+  <form method="dialog" class="dialog-head"><h2>Memory</h2><button class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <p class="muted">Things the assistant remembers about you across all chats. It adds to this when you tell it something worth keeping, or say "remember…".</p>
+  <ul class="mem-list" id="memList"></ul>
+  <form class="mem-add" id="memAdd"><input id="memInput" placeholder="Add something to remember…" autocomplete="off"><button type="submit">Add</button></form>
+</dialog>
+
+<dialog id="settingsDialog" class="dialog">
+  <form method="dialog" class="dialog-head"><h2>Settings</h2><button class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <form id="settingsForm" class="settings">
+    <label>Your name <input name="userName" autocomplete="off" placeholder="Optional"></label>
+    <label>Custom instructions <textarea name="instructions" rows="4" placeholder="How should the assistant answer? e.g. Keep answers short. I'm a business student in India."></textarea></label>
+    <div class="row">
+      <label class="check"><input type="checkbox" name="toolsOn"> Tools (search, images, Python, files)</label>
+      <label class="check"><input type="checkbox" name="memoryOn"> Memory</label>
+    </div>
+    <label class="check" id="usePcRow" hidden><input type="checkbox" id="usePc"> Use my PC when it's running (owner only: full models and chats saved on disk)</label>
+    <fieldset>
+      <legend>Optional: Tavily key (web search)</legend>
+      <p class="muted">Search works without a key using DuckDuckGo, and falls back to Wikipedia only when DuckDuckGo limits you. A free key from tavily.com (1,000 searches a month) makes search reliable.</p>
+      <label>API key <input name="tavilyKey" type="password" autocomplete="off" placeholder="tvly-…"></label>
+    </fieldset>
+    <fieldset class="pc-only">
+      <legend>Optional: Pollinations key</legend>
+      <p class="muted">Images work free without a key. A key from pollinations.ai unlocks better image models and <b>video generation</b>, which is paid-only everywhere.</p>
+      <label>API key <input name="pollinationsKey" type="password" autocomplete="off" placeholder="Leave empty for free images only"></label>
+      <div class="row">
+        <label>Image model <input name="imageModel" placeholder="flux"></label>
+        <label>Video model <input name="videoModel" placeholder="wan-2.6"></label>
+      </div>
+    </fieldset>
+    <p class="muted" id="dataDir"></p>
+    <div class="settings-actions"><button type="submit" class="primary">Save</button></div>
+  </form>
+</dialog>
+
+<div class="drop" id="drop">Drop files to attach</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

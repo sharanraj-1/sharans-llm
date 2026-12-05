@@ -1,0 +1,13 @@
+{
+  "name": "sharans-llm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sharan's LLM: a personal AI workspace with free models, tools, memory and multi-chat.",
+  "scripts": {
+    "start": "node start.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
